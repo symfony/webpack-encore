@@ -45,7 +45,7 @@ jobs:
               run: pnpm list --depth=0
 
             - name: Install Puppeteer Browsers
-              run: npx puppeteer browsers install chrome
+              run: pnpm exec puppeteer browsers install chrome
 
             - name: Run Tests
               run: pnpm test
