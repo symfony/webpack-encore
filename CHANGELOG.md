@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 7.3.0
+
+- Allow any version of `sass`, `less`, `handlebars`, `postcss` and `typescript`, the supported versions are now only constrained by their loader (`sass-loader`, `less-loader`, etc.)
+
 ## 7.2.1
 
 - Pass the modern Sass `style` option instead of the ignored legacy `outputStyle`, so Sass no longer minifies CSS in production, configure a CSS minifier with `configureCssMinimizerPlugin()` if you need minified CSS

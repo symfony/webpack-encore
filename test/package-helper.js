@@ -170,6 +170,15 @@ describe('package-helper', function () {
             expect(packageRecommendations.installCommand).toContain('pnpm add foo@^8.0 bar');
         });
 
+        it('Recommends an install without version for a "*" constraint', function () {
+            const packagesConfig = [{ name: 'foo', version: '*' }, { name: 'bar' }];
+
+            const packageRecommendations =
+                packageHelper.getMissingPackageRecommendations(packagesConfig);
+
+            expect(packageRecommendations.installCommand).toContain('pnpm add foo bar');
+        });
+
         it('Recommends correct install with alternative packages', function () {
             const packageRecommendations = packageHelper.getMissingPackageRecommendations([
                 { name: 'foo', version: '^7.0 || ^8.0' },
@@ -226,6 +235,15 @@ describe('package-helper', function () {
             expect(versionProblems).to.have.length(1);
         });
 
+        it('A "*" constraint accepts any installed version', function () {
+            const packagesConfig = [{ name: 'preact', version: '*' }];
+
+            const versionProblems =
+                packageHelper.getInvalidPackageVersionRecommendations(packagesConfig);
+
+            expect(versionProblems).to.be.empty;
+        });
+
         it('Beta version is ok', function () {
             const versionProblems = packageHelper.getInvalidPackageVersionRecommendations([
                 { name: 'vue', version: '^3.0.0-beta.5' },
@@ -255,6 +273,14 @@ describe('package-helper', function () {
 
             const actualPackages = packageHelper.addPackagesVersionConstraint(inputPackages);
             expect(JSON.stringify(actualPackages)).toBe(JSON.stringify(expectedPackages));
+        });
+
+        it('Lookup a "*" version constraint', function () {
+            const inputPackages = [{ name: 'postcss', enforce_version: true }];
+
+            const actualPackages = packageHelper.addPackagesVersionConstraint(inputPackages);
+
+            expect(actualPackages).toEqual([{ name: 'postcss', version: '*' }]);
         });
     });
 });
