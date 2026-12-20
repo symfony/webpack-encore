@@ -8,12 +8,13 @@
  */
 
 import child_process from 'node:child_process';
+import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import path from 'path';
 
 import fs from 'fs-extra';
 import getPort from 'get-port';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import * as testSetup from '../helpers/setup.js';
 
@@ -350,16 +351,6 @@ export default await Encore.getWebpackConfig();
     });
 
     describe('Without webpack-dev-server installed', function () {
-        beforeAll(async function () {
-            await exec('pnpm remove webpack-dev-server', { cwd: projectDir });
-        });
-
-        afterAll(async function () {
-            // Re-install webpack-dev-server and ensure the project is in a clean state
-            await exec('git checkout package.json', { cwd: projectDir });
-            await exec('pnpm install --no-frozen-lockfile', { cwd: projectDir });
-        }, 20000);
-
         it('Throw an error when trying to use the webpack-dev-server if not installed', async function () {
             const testDir = testSetup.createTestAppDir();
 
@@ -388,13 +379,19 @@ export default await Encore.getWebpackConfig();
             );
 
             const binPath = path.resolve(projectDir, 'dist', 'bin', 'encore.js');
+            const hideWebpackDevServerUrl = pathToFileURL(
+                path.resolve(import.meta.dirname, '../helpers/hide-webpack-dev-server.js')
+            ).href;
             const port = await getPort();
 
             try {
-                await exec(`node ${binPath} dev-server --context=${testDir} --port=${port}`, {
-                    cwd: testDir,
-                    env: Object.assign({}, process.env, { NO_COLOR: 'true' }),
-                });
+                await exec(
+                    `node --import ${hideWebpackDevServerUrl} ${binPath} dev-server --context=${testDir} --port=${port}`,
+                    {
+                        cwd: testDir,
+                        env: Object.assign({}, process.env, { NO_COLOR: 'true' }),
+                    }
+                );
             } catch (err) {
                 expect(err.stdout).toContain(
                     'Install webpack-dev-server to use the webpack Development Server'
