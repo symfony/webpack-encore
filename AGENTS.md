@@ -61,7 +61,7 @@ pnpm vitest run -t "setOutputPath"
 pnpm vitest run test/functional.js
 ```
 
-Test files mirror the source structure: `lib/loaders/sass.js` → `test/loaders/sass.js`
+Test files mirror the source structure: `lib/loaders/sass.ts` → `test/loaders/sass.js`
 
 ## Code Style Guidelines
 
