@@ -76,7 +76,7 @@ function getInstallCommand(packageConfigs: PackageConfig[][]): string {
     const packageInstallStrings = packageConfigs.map((packageConfig) => {
         const firstPackage = packageConfig[0]!;
 
-        if (typeof firstPackage.version === 'undefined') {
+        if (typeof firstPackage.version === 'undefined' || firstPackage.version === '*') {
             return firstPackage.name;
         }
 
@@ -193,7 +193,8 @@ function getInvalidPackageVersionRecommendations(packagesConfig: PackagesConfig)
             return messages;
         }
 
-        if (typeof packageConfig.version === 'undefined') {
+        // semver does not match a pre-release against "*"
+        if (typeof packageConfig.version === 'undefined' || packageConfig.version === '*') {
             return [];
         }
 
