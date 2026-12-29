@@ -117,7 +117,7 @@
         "vue": "^3.2.14",
         "vue-loader": "^17.0.0",
         "webpack": "^5.82.0",
-        "webpack-cli": "^6.0.0 || ^7.0.0",
+        "webpack-cli": "^6.0.0 || ^7.0.0 || ^8.0.0",
         "webpack-dev-server": "^5.1.0 || ^6.0.0",
         "webpack-notifier": "^1.15.0"
     },
@@ -147,7 +147,7 @@
         "vue": "^3.2.14",
         "vue-loader": "^17.0.0",
         "webpack": "^5.82",
-        "webpack-cli": "^6.0.0 || ^7.0.0",
+        "webpack-cli": "^6.0.0 || ^7.0.0 || ^8.0.0",
         "webpack-dev-server": "^5.1.0 || ^6.0.0",
         "webpack-notifier": "^1.15.0"
     },

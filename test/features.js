@@ -72,6 +72,7 @@ describe('features', function () {
             } catch (e) {
                 const message = stripAnsi(String(e));
                 expect(message).to.contain('webpack-cli: installed 6.0.0, required ^7.0.2');
+                expect(message).to.contain('webpack-cli@^7.0.2');
                 expect(message).not.to.contain('webpack: installed');
             }
 
@@ -102,6 +103,17 @@ describe('features', function () {
                 'webpack-dev-server': '6.0.0',
                 webpack: '5.102.0',
                 'webpack-cli': '7.0.2',
+            });
+
+            expect(() => features.ensureDevServerVersionRequirements()).not.toThrow();
+            stub.mockRestore();
+        });
+
+        it('does nothing with webpack-dev-server 6 and webpack-cli 8', function () {
+            const stub = mockInstalledVersions({
+                'webpack-dev-server': '6.2.0',
+                webpack: '5.112.0',
+                'webpack-cli': '8.0.0',
             });
 
             expect(() => features.ensureDevServerVersionRequirements()).not.toThrow();

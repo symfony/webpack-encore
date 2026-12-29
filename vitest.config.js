@@ -15,6 +15,8 @@ export default defineConfig({
         environment: 'node',
         include: ['test/**/*.js'],
         exclude: ['test/helpers/**', 'test/vitest-global-setup.js', 'test/vitest-setup.js'],
+        // webpack and webpack-cli write over 1,000 cache files on their first run, which is slow on Windows
+        env: { NODE_DISABLE_COMPILE_CACHE: '1' },
         testTimeout: 10000,
         hookTimeout: 15000,
         globalSetup: ['./test/vitest-global-setup.js'],

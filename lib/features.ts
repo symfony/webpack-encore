@@ -183,7 +183,7 @@ function getFeatureConfig(featureName: string): Feature {
 // actually installed.
 const devServer6Requirements: PackageConfig[] = [
     { name: 'webpack', version: '^5.102.0' },
-    { name: 'webpack-cli', version: '^7.0.2' },
+    { name: 'webpack-cli', version: '^7.0.2 || ^8.0.0' },
 ];
 
 export default {
@@ -232,15 +232,18 @@ export default {
             return;
         }
 
+        // Suggest the lowest range: webpack-cli 8 needs a newer webpack than webpack-dev-server 6
         const installCommand = packageHelper.getInstallCommand(
-            outdated.map((pkg) => [{ name: pkg.name, version: pkg.version }])
+            outdated.map((pkg) => [
+                { name: pkg.name, version: pkg.version!.split('||')[0]!.trim() },
+            ])
         );
         const details = outdated
             .map((pkg) => `  - ${pkg.name}: installed ${pkg.installed}, required ${pkg.version}`)
             .join('\n');
 
         throw `
-webpack-dev-server ${devServerVersion} requires webpack ^5.102.0 and webpack-cli ^7.0.2.
+webpack-dev-server ${devServerVersion} requires webpack ^5.102.0 and webpack-cli ^7.0.2 || ^8.0.0.
 ${details}
 Please upgrade:
   ${installCommand}
