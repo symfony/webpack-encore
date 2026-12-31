@@ -5,6 +5,7 @@
 - Allow any version of `sass`, `less`, `handlebars` and `postcss`, the supported versions are now only constrained by their loader (`sass-loader`, `less-loader`, etc.)
 - Add support for `webpack-cli` ^8.0.0 (requires `webpack` ^5.112.0, and `webpack-dev-server` ^6.2.0 if you use the dev server)
 - Fix file extensions not being recognized when the query string of `configureFilenames()` contains a dot
+- Fix `copyFiles()` altering file and directory names containing `$&`, `..`, `[ext]` or `[path]`
 
 ## 7.2.1
 
