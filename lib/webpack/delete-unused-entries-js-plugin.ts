@@ -29,7 +29,8 @@ export default class DeleteUnusedEntriesJSPlugin {
 
                 // look for main files to delete first
                 for (const filename of Array.from(chunk.files)) {
-                    if (/\.js?(\?[^.]*)?$/.test(filename)) {
+                    const filenameWithoutQuery = filename.split('?')[0]!;
+                    if (/\.js$/.test(filenameWithoutQuery)) {
                         removedFiles.push(filename);
                         // remove the output file
                         compilation.deleteAsset(filename);
@@ -38,9 +39,14 @@ export default class DeleteUnusedEntriesJSPlugin {
                     }
                 }
 
+                const expectedSourceMaps = new Set(
+                    removedFiles.map((name) => `${name.split('?')[0]}.map`)
+                );
+
                 // then also look in auxiliary files for source maps
                 for (const filename of Array.from(chunk.auxiliaryFiles)) {
-                    if (removedFiles.map((name) => `${name}.map`).includes(`${filename}`)) {
+                    const filenameWithoutQuery = filename.split('?')[0]!;
+                    if (expectedSourceMaps.has(filenameWithoutQuery)) {
                         removedFiles.push(filename);
                         // remove the output file
                         compilation.deleteAsset(filename);

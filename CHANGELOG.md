@@ -3,6 +3,7 @@
 ## 7.3.0
 
 - Add support for `webpack-cli` ^8.0.0 (requires `webpack` ^5.112.0, and `webpack-dev-server` ^6.2.0 if you use the dev server)
+- Fix file extensions not being recognized when the query string of `configureFilenames()` contains a dot
 
 ## 7.2.1
 
