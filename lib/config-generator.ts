@@ -237,7 +237,17 @@ class ConfigGenerator {
             fs.writeFileSync(
                 tmpFileObject.name,
                 copyFilesConfigs.reduce((buffer: string, entry, index) => {
-                    const pattern = entry.pattern as RegExp;
+                    let pattern = entry.pattern;
+                    if (typeof pattern === 'string') {
+                        // copyFiles() only accepts strings that follow
+                        // the "/source/flags" format
+                        const lastSlash = pattern.lastIndexOf('/');
+                        pattern = new RegExp(
+                            pattern.slice(1, lastSlash),
+                            pattern.slice(lastSlash + 1)
+                        );
+                    }
+
                     const copyFrom = path.resolve(this.webpackConfig.getContext(), entry.from);
 
                     let copyTo = entry.to;
