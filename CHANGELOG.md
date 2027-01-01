@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 7.3.0
+
+- Add support for `webpack-cli` ^8.0.0 (requires `webpack` ^5.112.0, and `webpack-dev-server` ^6.2.0 if you use the dev server)
+
 ## 7.2.1
 
 - Pass the modern Sass `style` option instead of the ignored legacy `outputStyle`, so Sass no longer minifies CSS in production, configure a CSS minifier with `configureCssMinimizerPlugin()` if you need minified CSS
