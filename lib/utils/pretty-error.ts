@@ -7,35 +7,41 @@
  * file that was distributed with this source code.
  */
 
-import { createRequire } from 'module';
+import { inspect } from 'util';
 
-const require = createRequire(import.meta.url);
-const PrettyError = require('pretty-error');
+import pc from 'picocolors';
 
 /**
  * Render a pretty version of the given error.
  *
  * The optional `skipTrace` callback defines whether or not each line of the
- * eventual stacktrace should be kept. First argument is the content of the
+ * eventual stacktrace should be skipped. First argument is the content of the
  * line, second argument is the line number.
  */
 export default function (
     error: unknown,
     options: { skipTrace?: (line: string, lineNumber: number) => boolean } = {}
 ): void {
-    const pe = new PrettyError();
+    const {
+        name = 'Error',
+        message = typeof error === 'string' ? error : inspect(error),
+        stack: rawStack,
+    } = Object(error) as Partial<Error>;
+    const stack = typeof rawStack === 'string' ? rawStack : '';
 
-    // Use the default terminal's color
-    // for the error message.
-    pe.appendStyle({
-        'pretty-error > header > message': { color: 'none' },
-    });
+    // The stack starts with the message, which can itself contain several lines
+    const messageIndex = stack.indexOf(message);
+    const trace = stack
+        .slice(messageIndex === -1 ? 0 : messageIndex + message.length)
+        .split('\n')
+        .map((line) => line.trim())
+        .filter((line) => line.startsWith('at '))
+        .filter((line, lineNumber) => !options.skipTrace?.(line, lineNumber));
 
-    // Allow to skip some parts of the
-    // stacktrace if there is one.
-    if (options.skipTrace) {
-        pe.skip(options.skipTrace);
-    }
+    const lines = [
+        `${pc.bgRed(pc.whiteBright(name))}${pc.dim(':')} ${message}`,
+        ...trace.map((line) => `  ${pc.dim(line)}`),
+    ];
 
-    console.log(pe.render(error));
+    console.log(`\n${lines.join('\n').replace(/^/gm, '  ')}\n`);
 }
