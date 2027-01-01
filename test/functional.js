@@ -2193,6 +2193,46 @@ module.exports = {
             );
         });
 
+        it('Copy files with special characters and placeholders in their names', async function () {
+            const config = createWebpackConfig('www/build', 'production');
+            config.addEntry('main', './js/no_require');
+            config.setPublicPath('/build');
+            config.copyFiles({
+                from: './special_names',
+                to: 'copied/[path][name].[hash:8].[ext]',
+            });
+
+            const specialNamesDir = path.join(config.getContext(), 'special_names');
+            fs.outputFileSync(path.join(specialNamesDir, 'file_[contenthash].txt'), 'foo');
+            fs.outputFileSync(path.join(specialNamesDir, 'file_[name].txt'), 'foo');
+            fs.outputFileSync(path.join(specialNamesDir, 'icons..old', 'price_$&.txt'), 'foo');
+
+            const { webpackAssert } = await testSetup.runWebpack(config);
+
+            expect(path.join(config.outputPath, 'copied'))
+                .to.be.a.directory()
+                .with.files([
+                    'file_0ac6700c491d70fb8650940b1ca1e4b2.0ac6700c.txt',
+                    'file_[name].0ac6700c.txt',
+                ]);
+            expect(path.join(config.outputPath, 'copied', 'icons..old'))
+                .to.be.a.directory()
+                .with.files(['price_$&.0ac6700c.txt']);
+
+            webpackAssert.assertManifestPath(
+                'build/copied/file_[contenthash].txt',
+                '/build/copied/file_0ac6700c491d70fb8650940b1ca1e4b2.0ac6700c.txt'
+            );
+            webpackAssert.assertManifestPath(
+                'build/copied/file_[name].txt',
+                '/build/copied/file_[name].0ac6700c.txt'
+            );
+            webpackAssert.assertManifestPath(
+                'build/copied/icons..old/price_$&.txt',
+                '/build/copied/icons..old/price_$&.0ac6700c.txt'
+            );
+        });
+
         it('Copy files without processing them', async function () {
             const config = createWebpackConfig('www/build', 'production');
             config.addEntry('main', './js/no_require');

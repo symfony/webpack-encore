@@ -55,16 +55,22 @@ function interpolateName(
         relativeDir += '/';
     }
 
-    // Replace parent directory markers (..) with underscores for safety
-    relativeDir = relativeDir.replace(/\.\.(\/)?/g, '_$1');
+    // Replace parent directory segments (..) with underscores for safety
+    relativeDir = relativeDir
+        .split('/')
+        .map((segment) => (segment === '..' ? '_' : segment))
+        .join('/');
 
-    return template
-        .replace(/\[name\]/g, name)
-        .replace(/\[ext\]/g, ext)
-        .replace(/\[path\]/g, relativeDir)
-        .replace(/\[(?:content)?hash(?::(\d+))?\]/g, (match, length) => {
-            return length ? contentHash.slice(0, parseInt(length, 10)) : contentHash;
-        });
+    const values: Record<string, string> = { name, ext, path: relativeDir };
+
+    return (
+        template
+            .replace(/\[(name|ext|path)\]/g, (_match, token: string) => values[token]!)
+            // Last, because webpack throws if the file's own name leaves a [contenthash] here
+            .replace(/\[(?:content)?hash(?::(\d+))?\]/g, (_match, length?: string) => {
+                return length ? contentHash.slice(0, parseInt(length, 10)) : contentHash;
+            })
+    );
 }
 
 /**
