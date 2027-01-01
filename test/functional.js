@@ -1892,6 +1892,30 @@ module.exports = {
             webpackAssert.assertManifestPath('build/symfony_logo.png', '/build/symfony_logo.png');
         });
 
+        it('Single file copy using a string pattern', async function () {
+            const config = createWebpackConfig('www/build', 'production');
+            config.addEntry('main', './js/no_require');
+            config.setPublicPath('/build');
+            config.copyFiles({
+                from: './images',
+                pattern: '/SYMFONY_LOGO\\.png$/i',
+                includeSubdirectories: false,
+            });
+
+            const { webpackAssert } = await testSetup.runWebpack(config);
+            expect(config.outputPath)
+                .to.be.a.directory()
+                .with.files([
+                    'entrypoints.json',
+                    'runtime.js',
+                    'main.js',
+                    'manifest.json',
+                    'symfony_logo.png',
+                ]);
+
+            webpackAssert.assertManifestPath('build/symfony_logo.png', '/build/symfony_logo.png');
+        });
+
         it('Folder copy without subdirectories', async function () {
             const config = createWebpackConfig('www/build', 'production');
             config.addEntry('main', './js/no_require');
