@@ -7,6 +7,7 @@
  * file that was distributed with this source code.
  */
 
+import { isIPv6 } from 'net';
 import path from 'path';
 
 import logger from '../logger.js';
@@ -135,6 +136,11 @@ export default {
             return `http://${runtimeConfig.devServerPublic}`;
         }
 
-        return `http${runtimeConfig.devServerFinalIsHttps ? 's' : ''}://${runtimeConfig.devServerHost}:${runtimeConfig.devServerPort}`;
+        // IPv6 addresses must be enclosed in brackets in a URL
+        const host = isIPv6(runtimeConfig.devServerHost!)
+            ? `[${runtimeConfig.devServerHost}]`
+            : runtimeConfig.devServerHost;
+
+        return `http${runtimeConfig.devServerFinalIsHttps ? 's' : ''}://${host}:${runtimeConfig.devServerPort}`;
     },
 };
