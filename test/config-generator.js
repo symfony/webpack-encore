@@ -810,6 +810,48 @@ describe('The config-generator function', function () {
             expect(imagesRule.parser).to.eql({ dataUrlCondition: { maxSize: 3000 } });
         });
 
+        it('with configureImageRule() and configureFontRule() and maxSize set to 0', async function () {
+            const config = createConfig();
+            config.outputPath = '/tmp/public-path';
+            config.publicPath = '/public-path';
+            config.addEntry('main', './main');
+            config.configureImageRule({ type: 'asset', maxSize: 0 });
+            config.configureFontRule({ type: 'asset', maxSize: 0 });
+
+            const actualConfig = await configGenerator(config);
+
+            const imagesRule = findRule(
+                /\.(png|jpg|jpeg|gif|ico|svg|webp|avif)$/,
+                actualConfig.module.rules
+            ).oneOf[1];
+            expect(imagesRule.parser).to.eql({ dataUrlCondition: { maxSize: 0 } });
+
+            const fontsRule = findRule(/\.(woff|woff2|ttf|eot|otf)$/, actualConfig.module.rules)
+                .oneOf[1];
+            expect(fontsRule.parser).to.eql({ dataUrlCondition: { maxSize: 0 } });
+        });
+
+        it('with configureImageRule() and configureFontRule() and maxSize set to null', async function () {
+            const config = createConfig();
+            config.outputPath = '/tmp/public-path';
+            config.publicPath = '/public-path';
+            config.addEntry('main', './main');
+            config.configureImageRule({ type: 'asset', maxSize: null });
+            config.configureFontRule({ type: 'asset', maxSize: null });
+
+            const actualConfig = await configGenerator(config);
+
+            const imagesRule = findRule(
+                /\.(png|jpg|jpeg|gif|ico|svg|webp|avif)$/,
+                actualConfig.module.rules
+            ).oneOf[1];
+            expect(imagesRule.parser).to.eql({});
+
+            const fontsRule = findRule(/\.(woff|woff2|ttf|eot|otf)$/, actualConfig.module.rules)
+                .oneOf[1];
+            expect(fontsRule.parser).to.eql({});
+        });
+
         it('with configureImageRule() disabled', async function () {
             const config = createConfig();
             config.outputPath = '/tmp/public-path';

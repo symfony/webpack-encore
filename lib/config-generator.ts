@@ -357,7 +357,7 @@ class ConfigGenerator {
                 generatorOptions.filename = ruleOptions.filename;
             }
             const parserOptions: { dataUrlCondition?: { maxSize: number } } = {};
-            if (ruleOptions.maxSize) {
+            if (ruleOptions.maxSize || ruleOptions.maxSize === 0) {
                 parserOptions.dataUrlCondition = {
                     maxSize: ruleOptions.maxSize,
                 };
