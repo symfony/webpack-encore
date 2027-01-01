@@ -147,6 +147,28 @@ describe('path-util getContentBase()', function () {
             expect(pathUtil.calculateDevServerUrl(runtimeConfig)).toBe('https://localhost:8080');
         });
 
+        it('no https, no public, IPv6 host', function () {
+            const runtimeConfig = new RuntimeConfig();
+            runtimeConfig.devServerFinalIsHttps = false;
+            runtimeConfig.devServerPublic = false;
+            runtimeConfig.devServerHost = '::1';
+            runtimeConfig.devServerPort = '8080';
+
+            expect(pathUtil.calculateDevServerUrl(runtimeConfig)).toBe('http://[::1]:8080');
+        });
+
+        it('yes https, no public, IPv6 host', function () {
+            const runtimeConfig = new RuntimeConfig();
+            runtimeConfig.devServerFinalIsHttps = true;
+            runtimeConfig.devServerPublic = false;
+            runtimeConfig.devServerHost = '2001:db8::42';
+            runtimeConfig.devServerPort = '8080';
+
+            expect(pathUtil.calculateDevServerUrl(runtimeConfig)).toBe(
+                'https://[2001:db8::42]:8080'
+            );
+        });
+
         it('no https, yes public not absolute', function () {
             const runtimeConfig = new RuntimeConfig();
             runtimeConfig.devServerFinalIsHttps = false;
