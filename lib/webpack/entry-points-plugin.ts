@@ -24,7 +24,7 @@ interface EntryPointsManifest {
  * Return the file extension from a filename, without the leading dot and without the query string (if any).
  */
 function getFileExtension(filename: string): string {
-    return path.extname(filename).slice(1).split('?')[0]!;
+    return path.extname(filename.split('?')[0]!).slice(1);
 }
 
 export class EntryPointsPlugin {
