@@ -111,6 +111,11 @@ jobs:
                       pkg_manager: pnpm
                       working_directory: test_apps/lowest-peers-webpack-cli6
 
+                    - name: lowest peers (webpack-cli v7 + webpack-dev-server v5)
+                      pkg_manager: pnpm
+                      working_directory: test_apps/lowest-peers-webpack-cli7
+                      dev_server: true
+
         name: ${{ matrix.app.name }}
         runs-on: ubuntu-latest
         permissions: {}
@@ -172,3 +177,12 @@ jobs:
                   yarn add --dev ../../webpack-encore.tgz
                   yarn run encore dev
                   yarn run encore production
+
+            # The client only exists in files served by the dev-server, not in the production build served from public/
+            - name: Running the dev-server (pnpm)
+              if: ${{ matrix.app.dev_server && matrix.app.pkg_manager == 'pnpm' }}
+              working-directory: ${{ matrix.app.working_directory }}
+              run: |
+                  pnpm run encore dev-server --port 8081 &
+                  curl --silent --show-error --fail --retry 30 --retry-delay 1 --retry-all-errors http://localhost:8081/build/app.js \
+                      | grep --count 'webpack-dev-server/client'
